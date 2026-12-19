@@ -332,8 +332,8 @@ function sid(d){return SIDS[Math.min(Math.ceil(d/2),SIDS.length)-1]}
 
 function counter(k,label,max,val){return `<button type="button" class="cnt ${val>=max?'full':''}" data-cnt="${k}" data-max="${max}"><span>${label}</span><em>${val}/${max}</em></button>`}
 function exList(arr,k){return `<ul class="exl">${arr.map(([en,ko])=>`<li><div><b>${esc(en)}</b><span>${esc(ko)}</span></div><div class="row"><button type="button" data-say="${esc(en)}" data-slow="1" aria-label="천천히 듣기">${spk}<small>느리게</small></button><button type="button" data-say="${esc(en)}" aria-label="원어민 속도로 듣기">${spk}</button></div></li>`).join('')}</ul>`}
-function askBtn(kind,label,pri){return `<a class="btn ${pri?'pri':''}" data-ask="${kind}" href="https://claude.ai/new" target="_blank" rel="noopener">${label} ↗</a>`}
-function aiBlock(kind,d){const s=ss(d);return `<div class="row" style="margin-top:4px">${sample?`<button type="button" class="pri" data-ai="${kind}">Claude로 바로 확인</button>`:askBtn(kind,'Claude에게 확인받기',true)}</div><div class="fb" data-fbout="${kind}">${esc(s['fb_'+kind]||'')}</div>`}
+function askBtn(kind,label,pri){if(sample){const s=ss(sel);return `<button type="button" class="${pri?'pri':''}" data-ai="${kind}" data-label="${esc(label)}">${esc(label)}</button></div><div class="fb" data-fbout="${kind}">${esc(s['fb_'+kind]||'')}</div><div class="row">`}return `<a class="btn ${pri?'pri':''}" data-ask="${kind}" href="https://claude.ai/new" target="_blank" rel="noopener">${label} ↗</a>`}
+function aiBlock(kind,d){const s=ss(d);return `<div class="row" style="margin-top:4px">${askBtn(kind,'Claude에게 확인받기',true)}</div>${sample?'':`<div class="fb" data-fbout="${kind}">${esc(s['fb_'+kind]||'')}</div>`}`}
 
 function idiomCard(x,d){const s=it(x.id);const good=/^https:\/\/vloglish\.homes\//.test(x.u||'');
  return `<article class="card" data-id="${x.id}">
@@ -346,6 +346,7 @@ function idiomCard(x,d){const s=it(x.id);const good=/^https:\/\/vloglish\.homes\
  <div class="row">${good?`<a class="btn pri" href="${esc(x.u)}" target="_blank" rel="noopener">책 속 장면 듣기 ↗</a>`:''}<a class="btn" href="${vq(x.p)}" target="_blank" rel="noopener">Vloglish에서 검색 ↗</a></div>
  <h3>내 문장 한두 개</h3>
  <textarea data-iw placeholder="머리론 아는데 입으로 안 나온다면 내 얘기로 문장을 만들어 보세요">${esc(s.w||'')}</textarea>
+ ${sample?`<div class="row"><button type="button" data-ai-idiom>Claude에게 내 문장 확인받기</button></div><div class="fb" data-ifb>${esc(s.fb||'')}</div>`:''}
  <div class="k2"><button type="button" data-skip>이미 알아요 · 다른 숙어로</button><button type="button" data-know aria-pressed="${!!s.k}">${s.k?'외웠어요 ✓':'외웠어요'}</button></div>
  </article>`}
 
@@ -450,7 +451,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.ai){const kind=b.dataset.ai,out=document.querySelector(`[data-fbout="${kind}"]`);b.disabled=true;b.textContent='확인 중…';out.textContent='';
   try{const r=await sample(prompts(kind)+'\n\n마크다운 없이 답해 줘.',{modelTier:'default',onText:({text})=>{out.textContent=text}});out.textContent=r.text;ss(sel)['fb_'+kind]=r.text;save()}
   catch(er){out.textContent=er&&er.code==='rate_limited'?'잠시 후 다시 시도해 주세요.':'지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';if(er&&er.code==='not_granted')sample=null}
-  b.disabled=false;b.textContent='Claude로 바로 확인';return}
+  b.disabled=false;b.textContent=b.dataset.label||'Claude에게 확인받기';return}
+ if(b.dataset.aiIdiom!==undefined&&sample){const card=b.closest('[data-id]'),x=byId[card.dataset.id],w=card.querySelector('[data-iw]').value.trim(),out=card.querySelector('[data-ifb]');
+  if(!w){toast('먼저 문장을 써 주세요');return}
+  b.disabled=true;b.textContent='확인 중…';out.textContent='';
+  const p=`한국인 영어 학습자가 숙어 "${x.p}"(뜻: ${x.m}, 예문: ${x.ex})를 넣어 만든 문장이야:\n${w}\n\n한국어로 짧게, 마크다운 없이: 1) 자연스러움/조금 어색함/틀림과 이유 한 줄 2) 원어민이 실제로 쓸 법한 문장 3) 이 숙어 쓰임새 팁 한 줄`;
+  try{const r=await sample(p,{modelTier:'default',onText:({text})=>{out.textContent=text}});out.textContent=r.text;it(x.id).fb=r.text;save()}catch(er){out.textContent=er&&er.code==='rate_limited'?'잠시 후 다시 시도해 주세요.':'지금은 확인할 수 없어요.';if(er&&er.code==='not_granted')sample=null}
+  b.disabled=false;b.textContent='Claude에게 내 문장 확인받기';return}
  const card=b.closest('[data-id]');if(!card)return;const id=card.dataset.id;
  if(b.dataset.know!==undefined){const s=it(id);s.k=!s.k;b.setAttribute('aria-pressed',s.k);b.textContent=s.k?'외웠어요 ✓':'외웠어요';save();header();return}
  if(b.dataset.skip!==undefined){it(id).sk=true;const arr=ss(sel).ids;const nx=queue()[0];const i=arr.indexOf(id);if(nx)arr.splice(i,1,nx);else arr.splice(i,1);save();toast('건너뛰고 다음 숙어를 넣었어요');const y=scrollY;renderToday();scrollTo({top:y});return}
@@ -467,7 +474,7 @@ document.addEventListener('input',e=>{const t=e.target;
 show('today');
 
 /* 새 버전 자동 반영: GitHub Pages에서 열었을 때 version.json을 캐시 없이 확인 */
-const VER='2026.12.19-8';
+const VER='2026.12.19-7';
 async function checkUpdate(){if(!/github\.io$/.test(location.hostname))return;
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
   if(j.v&&j.v!==VER){let k='upd-'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}}catch(e){}}
