@@ -10,7 +10,7 @@
 <meta name="application-name" content="60days English">
 <meta name="theme-color" content="#ff5a36">
 <title>60days English</title>
-<meta name="claude:search" content="세라 잉글리쉬의 60일 스피킹 플랜을 따라가는 영어 공부 웹앱. 레벨테스트 10문제로 약한 문장 구조를 찾고, 기초 60일은 문장 구조(A)와 섀도잉·숙어 5개(B)를 번갈아, 중급 30일은 장문 패턴 5개와 숙어를 입으로 외운다. Vloglish 숙어 200개, 원어민 장면 링크, Gemini 질문 복사, 진도표가 있다.">
+<meta name="claude:search" content="세라 잉글리쉬의 60일 스피킹 플랜을 따라가는 영어 공부 웹앱. 기초 60일은 문장 구조 10가지(A)와 섀도잉·숙어 5개(B)를 번갈아, 중급 30일은 장문 패턴 5개와 숙어를 입으로 외운다. Vloglish 숙어 200개, 원어민 장면 링크, Claude에게 묻기, 진도표가 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ header .sub{font-size:16px;opacity:.95}
  <h1 id="hTitle">Day 1</h1>
  <div class="sub" id="hSub"></div>
  <div class="bar"><i id="pBar"></i></div>
- <div class="stats"><span><b id="sDone">0</b><span id="sTot">/60</span> 완료</span><span><b id="sKnown">0</b>/200 숙어</span><span><b id="sWeak">-</b>개 약점 구조</span></div>
+ <div class="stats"><span><b id="sDone">0</b><span id="sTot">/60</span> 완료</span><span><b id="sKnown">0</b>/200 숙어</span></div>
 </div></header>
 
 <style>
@@ -62,7 +62,6 @@ nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--o
 <nav class="tabs"><div class="wrap" role="tablist">
  <button role="tab" id="tToday" aria-selected="true" type="button">오늘</button>
  <button role="tab" id="tPlan" aria-selected="false" type="button">플랜</button>
- <button role="tab" id="tTest" aria-selected="false" type="button">레벨테스트</button>
  <button role="tab" id="tList" aria-selected="false" type="button">숙어장</button>
 </div></nav>
 
@@ -138,7 +137,6 @@ textarea{width:100%;min-height:64px;border:1px dashed var(--line);border-radius:
 .res{border:2px solid var(--or);border-radius:20px;padding:18px;margin:8px 0 18px;background:var(--card)}
 .res ul{margin:8px 0 12px;padding-left:20px}
 </style>
-<section id="vTest" class="wrap" hidden></section>
 
 <style>
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
@@ -168,7 +166,7 @@ dialog textarea{min-height:160px;font-size:14px}
 const D=JSON.parse(document.getElementById('data').textContent).map(x=>({...x,id:(x.lv==='기초'?'b':'i')+x.n}));
 const byId=Object.fromEntries(D.map(x=>[x.id,x]));
 
-/* 영상 1 레벨테스트 10문제와 문장 구조 */
+/* 영상 1: 문장 구조 10가지 (A일에 차례로) */
 const ST={
 s1:{n:'일반동사 현재 vs 현재진행',e:'일반동사 현재형(I drink)은 "평소에 늘 그래"라는 습관·사실이에요. be + -ing(I\'m drinking)는 "지금 하는 중"이거나 "요즘 잠깐 그래"예요. 그래서 "너 커피 마셔?(평소에)"는 Do you drink coffee?이고, Are you drinking coffee?는 "지금 커피 마시는 중이야?"가 돼요.',x:[["I drink coffee every morning.","난 매일 아침 커피 마셔."],["I'm drinking coffee right now.","지금 커피 마시는 중이야."],["Do you work on weekends?","너 주말에도 일해?"],["I'm working from home this week.","이번 주엔 재택 중이야."]],q:['do you drink','I\'m working on']},
 s2:{n:'일반동사 과거 vs 과거진행',e:'과거형(I did)은 "했다, 끝냈다"예요. was/were + -ing(I was doing)는 "그때 한창 하던 중이었다"예요. 전화를 못 받은 이유처럼 그 순간의 배경을 말할 때 과거진행을 써요.',x:[["Sorry, I was doing the dishes.","미안, 설거지하고 있었어."],["I was driving when you called.","너 전화했을 때 운전 중이었어."],["What were you doing last night?","어젯밤에 뭐 하고 있었어?"],["I watched a movie last night.","어젯밤에 영화 봤어."]],q:['I was doing','I was just']},
@@ -181,18 +179,6 @@ s8:{n:'절 (what I said 같은 덩어리)',e:'"내가 말한 것", "네가 뜻�
 s9:{n:'관계사 (which, who, where)',e:'앞에 한 말에 설명을 덧붙일 때 써요. He called me, which is strange = 걔가 나한테 전화했는데, 그게 이상해. 두 문장으로 끊지 않고 한 번에 이어 말할 수 있어서 말이 훨씬 자연스러워져요.',x:[["He called me, which is strange.","걔가 나한테 전화했어, 이상하지?"],["I have a friend who lives in Canada.","캐나다 사는 친구가 있어."],["This is the cafe where we first met.","여기가 우리 처음 만난 카페야."],["That's the reason why I left.","그래서 내가 나온 거야."]],q:['which is','a friend who']},
 s10:{n:'간접의문문',e:'질문을 문장 안에 넣으면 순서가 평서문으로 바뀌어요. How old is he?(걔 몇 살이야?) → Do you know how old he is?(걔 몇 살인지 알아?). how old is he로 그대로 넣으면 틀려요.',x:[["Do you know how old he is?","너 걔 몇 살인지 알아?"],["I don't know where she lives.","걔 어디 사는지 몰라."],["Can you tell me what time it is?","지금 몇 시인지 알려줄래?"],["I wonder why he left.","걔가 왜 갔는지 궁금해."]],q:['do you know how','I don\'t know where']}
 };
-const T=[
-{q:'카페에서 친구가 "오늘 내가 쏠게! 난 아메리카노 마실 건데" 하면서 묻습니다. "너 (평소에) 커피 마셔?"',h:'drink를 쓰세요. can은 들어가지 않아요.',a:'Do you drink coffee?',w:'Are you drinking ~?은 "지금 마시는 중이야?"라는 뜻이 돼요.',s:'s1'},
-{q:'설거지하고 와 보니 부재중 전화가 있어요. 친구에게 보낼 문자: "미안, 나 설거지하고 있었어."',h:'do the dishes',a:'Sorry, I was doing the dishes.',w:'I did the dishes는 "설거지를 했다(끝냈다)"예요.',s:'s2'},
-{q:'동네 새 친구가 "이 동네 산 지 얼마나 됐어?" 하고 묻습니다. "여기 산 지 한 1년 됐어."',h:'live, for a year',a:"I've been living here for about a year.",w:"I've lived here for about a year.도 맞아요. 대화체에선 have been -ing가 가장 자연스러워요.",s:'s3'},
-{q:'여행 얘기 중 친구가 "너 거기 가 봤어?" 하고 묻습니다. "나 거기 가 본 적 없어."',h:'go 말고 다른 동사',a:"I've never been there.",w:'"가 본 적"은 gone이 아니라 been이에요.',s:'s4'},
-{q:'며칠 동안 고장 나 있던 엘리베이터가 오늘 움직여요. "오, 이 엘리베이터 고쳐졌네."',h:'fix',a:'Oh, this elevator is fixed.',w:'is가 빠지면 틀려요. "고쳐진 상태" = be + p.p.',s:'s5'},
-{q:'세 문장의 뜻을 각각 한국어로 적어 보세요. I would watch that movie. / I might watch that movie. / I could watch that movie.',h:'"~의 과거형" 말고 문장 뜻으로',a:'would: 그 영화 볼 것 같아 · might: 볼 수도 있어 · could: 볼 수 있어(볼 수 있었어)',w:'',s:'s6'},
-{q:'통장이 텅 비어 3일째 라면만 먹는 중. "내가 돈만 많이 있었으면 (랍스터 시켰다)."',h:'if',a:'If I had a lot of money, (I would order a lobster.)',w:'현실과 반대되는 상상은 if + 과거형.',s:'s7'},
-{q:'친구가 내가 하지도 않은 말을 했다고 우겨요. 빈칸 채우기: "That\'s not ______." (그건 내가 한 말이 아니야)',h:'what',a:"That's not what I said.",w:'what I said = "내가 말한 것"이라는 한 덩어리.',s:'s8'},
-{q:'평소 연락 없던 친구가 갑자기 전화했어요. "걔가 나한테 전화했어, 이상하지?"를 한 문장으로.',h:'which',a:'He called me, which is strange.',w:'앞 문장 전체에 설명을 붙일 땐 , which.',s:'s9'},
-{q:'빈칸 채우기: "Do you know ______?" (너 걔 몇 살인지 알아?)',h:'how old',a:'Do you know how old he is?',w:'how old is he ✕ → 문장 속 질문은 how old he is.',s:'s10'}
-];
 const SIDS=Object.keys(ST);
 
 /* 영상 2: 중급 장문 패턴 75개 (15세션 × 5) — [패턴, 뜻, 예문, 해석, 검색어] */
@@ -278,7 +264,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vq=t=>'https://vloglish.homes/?q='+encodeURIComponent(String(t).replace(/\s*\(.*?\)/g,'').replace(/~|\.\.\./g,'').trim().toLowerCase());
 const spk='<svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
-const GEM='https://gemini.google.com/app';
+const ASK=p=>'https://claude.ai/new?q='+encodeURIComponent(p);
 const KEY='v60-v2';
 
 let S={track:'b',test:{a:{},m:{},shown:false},items:{},sess:{},sel:{},upd:0};
@@ -305,10 +291,7 @@ async function say(text,slow){
  try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow?0.7:1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('이 환경에선 소리를 낼 수 없어요')}
 }
 
-/* 레벨테스트 결과 → 약점 구조 */
-const tested=()=>T.every((_,i)=>S.test.m[i]);
-const weak=()=>{const w=T.filter((t,i)=>S.test.m[i]==='x'||S.test.m[i]==='m').map(t=>t.s);return w};
-const weakOrAll=()=>{const w=weak();return w.length?w:SIDS};
+const weakOrAll=()=>SIDS;
 
 /* 숙어 배정: 세션을 처음 열 때 아직 안 외운 숙어 5개 */
 function assigned(){const a=new Set();for(const v of Object.values(S.sess))(v.ids||[]).forEach(i=>a.add(i));return a}
@@ -318,7 +301,8 @@ function sid(d){const s=ss(d);if(!s.sid){const w=weakOrAll();const a=Math.ceil(d
 
 function counter(k,label,max,val){return `<button type="button" class="cnt ${val>=max?'full':''}" data-cnt="${k}" data-max="${max}"><span>${label}</span><em>${val}/${max}</em></button>`}
 function exList(arr,k){return `<ul class="exl">${arr.map(([en,ko])=>`<li><div><b>${esc(en)}</b><span>${esc(ko)}</span></div><div class="row"><button type="button" data-say="${esc(en)}" data-slow="1" aria-label="천천히 듣기">${spk}<small>느리게</small></button><button type="button" data-say="${esc(en)}" aria-label="원어민 속도로 듣기">${spk}</button></div></li>`).join('')}</ul>`}
-function aiBlock(kind,d,label){const s=ss(d);return `<div class="row" style="margin-top:4px">${sample?`<button type="button" class="pri" data-ai="${kind}">AI로 바로 확인</button>`:''}<button type="button" data-gem="${kind}">Gemini용 질문 복사</button><a class="btn" href="${GEM}" target="_blank" rel="noopener">Gemini 열기 ↗</a></div><div class="fb" data-fbout="${kind}">${esc(s['fb_'+kind]||'')}</div>`}
+function askBtn(kind,label,pri){return `<a class="btn ${pri?'pri':''}" data-ask="${kind}" href="https://claude.ai/new" target="_blank" rel="noopener">${label} ↗</a>`}
+function aiBlock(kind,d){const s=ss(d);return `<div class="row" style="margin-top:4px">${sample?`<button type="button" class="pri" data-ai="${kind}">Claude로 바로 확인</button>`:askBtn(kind,'Claude에게 확인받기',true)}</div><div class="fb" data-fbout="${kind}">${esc(s['fb_'+kind]||'')}</div>`}
 
 function idiomCard(x,d){const s=it(x.id);const good=/^https:\/\/vloglish\.homes\//.test(x.u||'');
  return `<article class="card" data-id="${x.id}">
@@ -337,15 +321,14 @@ function idiomCard(x,d){const s=it(x.id);const good=/^https:\/\/vloglish\.homes\
 function renderToday(){
  const d=sel,t=type(d),s=ss(d);
  let h=`<div class="strip" id="strip">${Array.from({length:N()},(_,i)=>i+1).map(n=>`<button type="button" data-day="${n}" class="${type(n)==='B'?'B ':''}${ss(n).done?'done':''}" aria-current="${n===d}"><span>${S.track==='i'?'세션':type(n)}</span><b>${n}</b></button>`).join('')}</div>`;
- if(!tested()&&!S.test.skip&&!Object.values(S.sess).some(v=>v.done))h+=`<div class="intro"><b>먼저 레벨테스트부터</b><p>10문제로 내 문장 구조의 "구멍"을 찾아요. 틀린 구조가 A일의 공부 주제가 되고, 다 맞으면 중급 30일 플랜을 추천해요.</p><div class="row"><button type="button" class="pri" data-go="test">레벨테스트 하기</button><button type="button" data-hide-intro>건너뛰고 시작</button></div></div>`;
  if(t==='A'){const st=ST[sid(d)];
-  h+=`<div class="steps"><span>① 구조 하나 이해</span><span>② 예문 듣고 따라 하기</span><span>③ 내 일상 예문 만들기</span><span>④ AI로 확인</span></div>
+  h+=`<div class="steps"><span>① 구조 하나 이해</span><span>② 예문 듣고 따라 하기</span><span>③ 내 일상 예문 만들기</span><span>④ Claude로 확인</span></div>
   <article class="card"><div class="lab">A일 · 문장 구조<span>Day ${d}</span></div><h2>${esc(st.n)}</h2>
   <div class="box tip"><small>뜻 위주로 이해하기</small>${esc(st.e)}</div>
   <h3>예문 · 눈 감고 따라 말하기</h3>${exList(st.x)}
   <div style="margin-top:8px">${counter('sh',' 눈 감고 예문 따라 하기',5,s.sh||0)}</div>
-  <h3>Gemini에게 더 배우기</h3><p class="note">영상 추천: 문법 말고 "실제 뜻" 위주로 알려 달라고 하세요.</p>
-  <div class="row"><button type="button" data-gem="learn">설명 요청 질문 복사</button><a class="btn" href="${GEM}" target="_blank" rel="noopener">Gemini 열기 ↗</a></div>
+  <h3>Claude에게 더 배우기</h3><p class="note">문법 용어 말고 "실제 뜻" 위주로 설명해 달라는 질문이 담긴 채로 Claude가 열려요.</p>
+  <div class="row">${askBtn('learn','Claude에게 설명 듣기')}</div>
   <h3>내 일상 예문 3개</h3><p class="note">내가 평소에 진짜 할 말로요. 운동을 안 한다면 exercising 말고 studying English처럼.</p>
   ${[0,1,2].map(i=>`<textarea data-w="${i}" placeholder="예문 ${i+1}">${esc((s.w||[])[i]||'')}</textarea>`).join('')}
   ${aiBlock('check',d)}
@@ -369,11 +352,10 @@ function renderToday(){
    ${counter('pc'+i,'눈 감고 통째로 5번',5,pc[i]||0)}
    <h3>빈칸에 내 얘기 넣어 말하기</h3><textarea data-pw="${i}" placeholder="예: ${esc(p[0].replace(/\s*\(.*?\)/g,''))}">${esc(pw[i]||'')}</textarea>
    <a class="btn" href="${vq(p[4])}" target="_blank" rel="noopener">Vloglish에서 "${esc(p[4])}" ↗</a></article>`).join('')}
-  <article class="card"><div class="lab">AI로 확인<span>세션 ${d}</span></div><p class="note">내가 바꿔 만든 문장이 자연스러운지 확인하고, 필요하면 Gemini에게 장문 패턴을 더 뽑아 달라고 하세요.</p>
-  ${aiBlock('pat',d)}<div class="row" style="margin-top:8px"><button type="button" data-gem="more">패턴 더 뽑기 질문 복사</button></div></article>
+  <article class="card"><div class="lab">Claude로 확인<span>세션 ${d}</span></div><p class="note">내가 바꿔 만든 문장이 자연스러운지 확인하고, 더 외울 장문 패턴이 필요하면 Claude에게 뽑아 달라고 하세요.</p>
+  ${aiBlock('pat',d)}<div class="row" style="margin-top:8px">${askBtn('more','패턴 5개 더 받기')}</div></article>
   <h2 style="margin:22px 0 10px">오늘의 숙어 ${list.length}개</h2>${list.map(x=>idiomCard(x,d)).join('')}`}
- h+=`<button type="button" class="finish ${s.done?'':'pri'}" id="fin">${s.done?(S.track==='i'?'세션 ':'Day ')+d+' 완료됨 ✓ (취소하려면 누르기)':(S.track==='i'?'세션 ':'Day ')+d+' 완료하기'}</button>
- <div class="row done-msg"><button type="button" id="cert">댓글 인증 문구 복사</button><span class="note">영상 댓글에 1일차부터 인증해 보세요.</span></div>`;
+ h+=`<button type="button" class="finish done-msg ${s.done?'':'pri'}" id="fin">${s.done?(S.track==='i'?'세션 ':'Day ')+d+' 완료됨 ✓ (취소하려면 누르기)':(S.track==='i'?'세션 ':'Day ')+d+' 완료하기'}</button>`;
  $('vToday').innerHTML=h;
  const cur=$('strip').querySelector('[aria-current=true]');cur&&cur.scrollIntoView({inline:'center',block:'nearest'});
  header()}
@@ -385,36 +367,22 @@ function header(){const d=sel,t=type(d);
  const done=Array.from({length:N()},(_,i)=>i+1).filter(n=>ss(n).done).length;
  $('sDone').textContent=done;$('sTot').textContent='/'+N();$('pBar').style.width=(done/N()*100)+'%';
  $('sKnown').textContent=D.filter(x=>it(x.id).k||it(x.id).sk).length;
- $('sWeak').textContent=tested()?weak().length:'-'}
+ }
 
 function renderPlan(){
  $('vPlan').innerHTML=`<h2 style="margin-top:20px">내 플랜</h2>
  <div class="seg"><button type="button" data-track="b" aria-pressed="${S.track==='b'}">기초 60일</button><button type="button" data-track="i" aria-pressed="${S.track==='i'}">중급 30일</button></div>
  <div class="grid">${Array.from({length:N()},(_,i)=>i+1).map(n=>`<button type="button" data-day="${n}" class="${type(n)==='B'?'B ':''}${ss(n).done?'done ':''}${n===sel?'cur':''}"><span>${S.track==='i'?'세션':type(n)}</span><b>${n}</b></button>`).join('')}</div>
- ${S.track==='b'?`<div class="flow"><div><b>A일 (홀수 날) · 문장 구조 하나</b><br>레벨테스트에서 틀리거나 헷갈린 구조를 하나 골라 뜻 위주로 이해하고, 내 일상에서 진짜 쓸 예문을 만들어 AI로 확인해요.${tested()?`<br><span class="note">내 약점 구조: ${weakOrAll().map(k=>esc(ST[k].n)).join(' · ')}</span>`:''}</div>
+ ${S.track==='b'?`<div class="flow"><div><b>A일 (홀수 날) · 문장 구조 하나</b><br>문장 구조 하나를 뜻 위주로 이해하고, 내 일상에서 진짜 쓸 예문을 만들어 Claude로 확인해요. 이미 잘 아는 구조라면 예문만 만들고 넘어가도 돼요.<br><span class="note">10가지 구조를 차례로 돌아요: ${SIDS.map(k=>esc(ST[k].n)).join(' · ')}</span></div>
  <div><b>B일 (짝수 날) · 섀도잉 + 숙어 5개</b><br>전날 배운 구조가 들어간 원어민 장면을 Vloglish에서 찾아 따라 하고, 숙어 5개를 외워요. 이미 아는 숙어는 과감히 건너뛰어요.</div>
  <div><b>속도</b><br>매일 30분이 가장 좋아요. 정말 바쁘면 A → 하루 쉼 → B → 하루 쉼으로 가도 돼요. 날짜가 아니라 완료한 순서대로 다음 Day가 열려요.</div></div>`
- :`<div class="flow"><div><b>대상</b><br>레벨테스트를 다 맞혔는데도 말이 단문으로만 나오는 분.</div>
+ :`<div class="flow"><div><b>대상</b><br>기초 문법은 아는데 말이 단문으로만 나오는 분.</div>
  <div><b>한 세션</b><br>장문 패턴 5개를 통째로, 눈 감고 입으로 외우기 → 빈칸을 내 얘기로 바꿔 말하기 → 모르던 숙어 5개 → 패턴·숙어가 나오는 장면 섀도잉.</div>
  <div><b>속도</b><br>2~3일에 한 번, 30일 동안 15세션. 끝나면 내가 원하는 수준까지 이 루틴을 반복해요.</div></div>`}
  <p class="note">플랜 출처: 세라 잉글리쉬 「단 60일, 영어로 말하게 해드립니다」 · 「단 30일, 영어로 말하게 해드립니다 (중급편)」</p>
  <details class="backup"><summary>진도 백업 · 다른 기기로 옮기기</summary><p class="note">이 글을 복사해 두었다가 다른 기기에서 붙여 넣고 불러오기를 누르세요.</p>
  <textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="row"><button type="button" id="bkCopy">복사</button><button type="button" id="bkLoad">불러오기</button></div></details>`}
 
-function renderTest(){const sh=S.test.shown;
- let h=`<h2 style="margin-top:20px">레벨테스트 10문제</h2><p class="note">종이에 쓰듯 답을 적어 보세요. 모르면 비워 두세요. 다 적은 뒤 정답을 보고, 맞음 · 애매(찍었거나 확신 없음) · 틀림을 스스로 표시해요. 애매한 것도 약점으로 칩니다. 영어를 처음 공부한다면 테스트 없이 기초 60일을 그대로 시작하세요.</p>`;
- h+=T.map((t,i)=>`<div class="tq"><div class="n">${i+1}번</div><p>${esc(t.q)}</p><div class="h">힌트: ${esc(t.h)}</div>
-  <textarea data-ta="${i}" placeholder="내 답">${esc(S.test.a[i]||'')}</textarea>
-  ${sh?`<div class="ans"><b>${esc(t.a)}</b>${t.w?esc(t.w)+'<br>':''}<span class="note">공부할 구조: ${esc(ST[t.s].n)}</span></div>
-  <div class="row" style="margin-bottom:6px"><button type="button" data-say="${esc(i===5?'I would watch that movie. I might watch that movie. I could watch that movie.':t.a.replace(/[()]/g,''))}">${spk}정답 듣기</button></div>
-  <div class="mk">${[['o','맞음'],['m','애매'],['x','틀림']].map(([v,l])=>`<button type="button" data-mk="${i}" data-v="${v}" aria-pressed="${S.test.m[i]===v}">${l}</button>`).join('')}</div>`:''}</div>`).join('');
- if(!sh)h+=`<button type="button" class="finish pri" id="showAns">정답 보기</button>`;
- else if(tested()){const w=weak();
-  h+=`<div class="res"><b style="font-size:19px">${w.length?`채워야 할 구멍 ${w.length}개`:'구멍 없음! 중급 30일 추천'}</b>${w.length?`<ul>${w.map(k=>`<li>${esc(ST[k].n)}</li>`).join('')}</ul><p class="note">기초 60일의 A일에 이 구조들을 차례로 돌아가며 공부해요.</p>`:`<p class="note">문장 구조는 갖춰졌어요. 이제 장문 패턴을 입으로 외워 단문에서 벗어날 차례예요.</p>`}
-  <div class="row"><button type="button" class="pri" data-start="${w.length?'b':'i'}">${w.length?'기초 60일 시작':'중급 30일 시작'}</button><button type="button" data-start="${w.length?'i':'b'}">${w.length?'중급 30일로':'기초 60일로'}</button></div></div>`}
- else h+=`<p class="note" style="margin-bottom:30px">10문제 모두 맞음·애매·틀림을 표시하면 결과가 나와요.</p>`;
- if(sh)h+=`<button type="button" id="reTest" style="margin-bottom:40px">테스트 다시 하기</button>`;
- $('vTest').innerHTML=h}
 
 let filt='all',qs='';
 function renderList(){const f=D.filter(x=>(filt==='all'||(filt==='k'?(it(x.id).k||it(x.id).sk):!(it(x.id).k||it(x.id).sk)))&&(!qs||(x.p+x.m+x.k).toLowerCase().includes(qs)));
@@ -424,9 +392,9 @@ function renderList(){const f=D.filter(x=>(filt==='all'||(filt==='k'?(it(x.id).k
  <ul class="list">${f.map(x=>`<li><span class="n">${esc(x.lv)}<br>${x.n}</span><div><strong>${esc(x.p)}</strong><p>${esc(x.m)} · <s>${esc(x.k)}</s></p></div><span class="row">${it(x.id).k?'<span class="ck">외움</span>':it(x.id).sk?'<span class="ck">건너뜀</span>':''}<button type="button" data-say="${esc(x.ex)}" aria-label="예문 듣기">${spk}</button></span></li>`).join('')}</ul>`}
 
 let view='today';
-const views=[['today','tToday','vToday',renderToday],['plan','tPlan','vPlan',renderPlan],['test','tTest','vTest',renderTest],['list','tList','vList',renderList]];
+const views=[['today','tToday','vToday',renderToday],['plan','tPlan','vPlan',renderPlan],['list','tList','vList',renderList]];
 function show(v){view=v;views.forEach(([n,t,s,r])=>{$(t).setAttribute('aria-selected',n===v);$(s).hidden=n!==v;if(n===v)r()});header()}
-$('tToday').onclick=()=>show('today');$('tPlan').onclick=()=>show('plan');$('tTest').onclick=()=>show('test');$('tList').onclick=()=>show('list');
+$('tToday').onclick=()=>show('today');$('tPlan').onclick=()=>show('plan');$('tList').onclick=()=>show('list');
 
 function prompts(kind){const d=sel,s=ss(d);
  if(kind==='learn'){const st=ST[sid(d)];return `나 영어 스피킹 공부 중인데 "${st.n}"을(를) 공부하고 싶어. 문법 용어에 치중하지 말고, 이 문장 구조가 실제로 어떤 뜻과 느낌인지 이해할 수 있게 쉽게 설명해 줘. 일상 대화에서 정말 자주 쓰는 예문 5개도 한국어 뜻과 함께 알려 줘.`}
@@ -434,38 +402,29 @@ function prompts(kind){const d=sel,s=ss(d);
  if(kind==='pat'){const pats=P.slice((d-1)*5,d*5);const pw=s.pw||{};const w=pats.map((p,i)=>pw[i]?`- 패턴 "${p[0]}": ${pw[i]}`:'').filter(Boolean);return `영어 스피킹 중급 학습자야. 장문 패턴의 빈칸을 내 얘기로 바꿔서 문장을 만들어 봤어. 각각 자연스러운지 봐 주고, 더 자연스러운 문장을 제안해 줘. 설명은 한국어로 짧게.\n`+(w.length?w.join('\n'):'(아직 문장 없음)')}
  if(kind==='more')return `영어 스피킹 중급 학습자야. "One of the reasons I struggle with ~ is ~", "As far as I'm concerned, ~" 수준의 장문 패턴을 5개 뽑아 줘. 각각 한국어 뜻, 내가 일상에서 쓸 만한 예문 1개, 빈칸을 바꿔 말하는 예시 2개를 알려 줘.`}
 
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-ask]');if(!a)return;const p=prompts(a.dataset.ask);a.href=ASK(p);try{navigator.clipboard.writeText(p).catch(()=>{})}catch(x){}},true);
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.say!==undefined){say(b.dataset.say,!!b.dataset.slow);return}
  if(b.dataset.day){sel=+b.dataset.day;save();show('today');scrollTo({top:0});return}
- if(b.dataset.go){show(b.dataset.go);scrollTo({top:0});return}
- if(b.dataset.hideIntro!==undefined){S.test.skip=true;b.closest('.intro').remove();save();return}
  if(b.dataset.track){S.track=b.dataset.track;sel=S.sel[S.track]||firstOpen();save();renderPlan();header();return}
  if(b.dataset.start){S.track=b.dataset.start;sel=S.sel[S.track]||firstOpen();save();show('today');scrollTo({top:0});toast(S.track==='b'?'기초 60일 시작!':'중급 30일 시작!');return}
  if(b.dataset.f){filt=b.dataset.f;renderList();return}
- if(b.id==='showAns'){S.test.shown=true;save();renderTest();return}
- if(b.id==='reTest'){S.test={a:{},m:{},shown:false};for(const k in S.sess)if(!S.sess[k].done)delete S.sess[k].sid;save();renderTest();scrollTo({top:0});return}
- if(b.dataset.mk!==undefined){S.test.m[b.dataset.mk]=b.dataset.v;for(const k in S.sess)if(!S.sess[k].done)delete S.sess[k].sid;save();const y=scrollY;renderTest();scrollTo({top:y});header();return}
  if(b.id==='bkCopy'){copy($('bk').value);return}
  if(b.id==='bkLoad'){try{const n=JSON.parse($('bk').value);if(!n.sess)throw 0;S={...S,...n};sel=S.sel[S.track]||firstOpen();save();toast('불러왔어요');show('today')}catch(x){toast('백업 글을 확인해 주세요')}return}
  if(b.id==='fin'){const s=ss(sel);s.done=!s.done;save();if(s.done){toast((S.track==='i'?'세션 ':'Day ')+sel+' 완료!');if(sel<N())sel++;save()}renderToday();scrollTo({top:0});return}
- if(b.id==='cert'){const d=sel,t=type(d);const list=(ss(d).ids||[]).map(i=>byId[i].p);
-  const txt=S.track==='b'?`[60일 스피킹 Day ${d}/60 인증] ${t==='A'?'A일 · '+ST[sid(d)].n+' 공부 + 내 예문 만들기':'B일 · 섀도잉 + 숙어 '+list.join(', ')}`:`[30일 중급 세션 ${d}/15 인증] 장문 패턴: ${P.slice((d-1)*5,d*5).map(p=>p[0]).join(' / ')} · 숙어: ${list.join(', ')}`;
-  copy(txt,'인증 문구를 복사했어요');return}
  if(b.dataset.cnt){const s=ss(sel),k=b.dataset.cnt,max=+b.dataset.max;let v;
   if(k.startsWith('pc')){s.pc=s.pc||{};v=s.pc[k.slice(2)]=((s.pc[k.slice(2)]||0)+1)%(max+1)}else{v=s[k]=((s[k]||0)+1)%(max+1)}
   b.querySelector('em').textContent=v+'/'+max;b.classList.toggle('full',v>=max);save();return}
- if(b.dataset.gem){copy(prompts(b.dataset.gem),'질문을 복사했어요. Gemini에 붙여 넣으세요');return}
  if(b.dataset.ai){const kind=b.dataset.ai,out=document.querySelector(`[data-fbout="${kind}"]`);b.disabled=true;b.textContent='확인 중…';out.textContent='';
   try{const r=await sample(prompts(kind)+'\n\n마크다운 없이 답해 줘.',{modelTier:'default',onText:({text})=>{out.textContent=text}});out.textContent=r.text;ss(sel)['fb_'+kind]=r.text;save()}
-  catch(er){out.textContent=er&&er.code==='rate_limited'?'잠시 후 다시 시도해 주세요.':'지금은 확인할 수 없어요. Gemini용 질문 복사를 써 주세요.';if(er&&er.code==='not_granted')sample=null}
-  b.disabled=false;b.textContent='AI로 바로 확인';return}
+  catch(er){out.textContent=er&&er.code==='rate_limited'?'잠시 후 다시 시도해 주세요.':'지금은 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';if(er&&er.code==='not_granted')sample=null}
+  b.disabled=false;b.textContent='Claude로 바로 확인';return}
  const card=b.closest('[data-id]');if(!card)return;const id=card.dataset.id;
  if(b.dataset.know!==undefined){const s=it(id);s.k=!s.k;b.setAttribute('aria-pressed',s.k);b.textContent=s.k?'외웠어요 ✓':'외웠어요';save();header();return}
  if(b.dataset.skip!==undefined){it(id).sk=true;const arr=ss(sel).ids;const nx=queue()[0];const i=arr.indexOf(id);if(nx)arr.splice(i,1,nx);else arr.splice(i,1);save();toast('건너뛰고 다음 숙어를 넣었어요');const y=scrollY;renderToday();scrollTo({top:y});return}
 });
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='lq'){qs=t.value.toLowerCase();const p=t.selectionStart;renderList();const n=$('lq');n.focus();n.setSelectionRange(p,p);return}
- if(t.dataset.ta!==undefined){S.test.a[t.dataset.ta]=t.value;save();return}
  const s=ss(sel);
  if(t.dataset.w!==undefined){s.w=s.w||[];s.w[+t.dataset.w]=t.value;save();return}
  if(t.dataset.pw!==undefined){s.pw=s.pw||{};s.pw[t.dataset.pw]=t.value;save();return}
