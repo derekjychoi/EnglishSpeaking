@@ -10,7 +10,7 @@
 <meta name="application-name" content="60days English">
 <meta name="theme-color" content="#ff5a36">
 <title>60days English</title>
-<meta name="claude:search" content="세라 잉글리쉬의 60일 스피킹 플랜을 따라가는 영어 공부 웹앱. 기초 60일은 문장 구조 10가지(A)와 섀도잉·숙어 5개(B)를 번갈아, 중급 30일은 장문 패턴 5개와 숙어를 입으로 외운다. Vloglish 숙어 200개, 원어민 장면 링크, Claude에게 묻기, 진도표가 있다.">
+<meta name="claude:search" content="세라 잉글리쉬의 60일 스피킹 플랜을 따라가는 영어 공부 웹앱. 기초 60일은 A일(문장 구조 학습·예문·섀도잉·숙어)과 B일(같은 구조 복습·새 예문·섀도잉·새 숙어)을 번갈아, 중급 30일은 장문 패턴 5개와 숙어를 입으로 외운다. Vloglish 숙어 200개, 원어민 장면 링크, Claude에게 묻기, 진도표가 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -297,7 +297,7 @@ const weakOrAll=()=>SIDS;
 function assigned(){const a=new Set();for(const v of Object.values(S.sess))(v.ids||[]).forEach(i=>a.add(i));return a}
 function queue(){const a=assigned();const order=S.track==='b'?D:[...D.filter(x=>x.lv==='중급'),...D.filter(x=>x.lv==='기초')];return order.filter(x=>!a.has(x.id)&&!it(x.id).k&&!it(x.id).sk).map(x=>x.id)}
 function ids(d){const s=ss(d);if(!s.ids){s.ids=queue().slice(0,5);save()}return s.ids}
-function sid(d){const s=ss(d);if(!s.sid){const w=weakOrAll();const a=Math.ceil(d/2);s.sid=w[(a-1)%w.length];save()}return s.sid}
+function sid(d){const a=Math.ceil(d/2);return SIDS[(a-1)%SIDS.length]}
 
 function counter(k,label,max,val){return `<button type="button" class="cnt ${val>=max?'full':''}" data-cnt="${k}" data-max="${max}"><span>${label}</span><em>${val}/${max}</em></button>`}
 function exList(arr,k){return `<ul class="exl">${arr.map(([en,ko])=>`<li><div><b>${esc(en)}</b><span>${esc(ko)}</span></div><div class="row"><button type="button" data-say="${esc(en)}" data-slow="1" aria-label="천천히 듣기">${spk}<small>느리게</small></button><button type="button" data-say="${esc(en)}" aria-label="원어민 속도로 듣기">${spk}</button></div></li>`).join('')}</ul>`}
@@ -321,27 +321,27 @@ function idiomCard(x,d){const s=it(x.id);const good=/^https:\/\/vloglish\.homes\
 function renderToday(){
  const d=sel,t=type(d),s=ss(d);
  let h=`<div class="strip" id="strip">${Array.from({length:N()},(_,i)=>i+1).map(n=>`<button type="button" data-day="${n}" class="${type(n)==='B'?'B ':''}${ss(n).done?'done':''}" aria-current="${n===d}"><span>${S.track==='i'?'세션':type(n)}</span><b>${n}</b></button>`).join('')}</div>`;
- if(t==='A'){const st=ST[sid(d)];
-  h+=`<div class="steps"><span>① 구조 하나 이해</span><span>② 예문 듣고 따라 하기</span><span>③ 내 일상 예문 만들기</span><span>④ Claude로 확인</span></div>
-  <article class="card"><div class="lab">A일 · 문장 구조<span>Day ${d}</span></div><h2>${esc(st.n)}</h2>
-  <div class="box tip"><small>뜻 위주로 이해하기</small>${esc(st.e)}</div>
+ if(t==='A'||t==='B'){const A=t==='A';const st=ST[sid(d)];const list=ids(d).map(i=>byId[i]);const prevW=A?[]:(ss(d-1).w||[]).filter(Boolean);
+  h+=`<div class="steps"><span>① 문장 구조 ${A?'학습':'복습'}</span><span>② ${A?'':'새로운 '}예문 만들기</span><span>③ 원어민 음성으로 섀도잉</span><span>④ ${A?'':'새로운 '}숙어·단어 5~10개</span><span>약 1~2시간</span></div>
+  <article class="card"><div class="lab">01 · 문장 구조 ${A?'학습':'복습 (A에서 한 것)'}<span>Day ${d} · ${t}</span></div><h2>${esc(st.n)}</h2>
+  ${A?`<div class="box tip"><small>뜻 위주로 이해하기</small>${esc(st.e)}</div>`:`<details><summary class="note">설명 다시 보기</summary><div class="box tip">${esc(st.e)}</div></details>`}
   <h3>예문 · 눈 감고 따라 말하기</h3>${exList(st.x)}
-  <div style="margin-top:8px">${counter('sh',' 눈 감고 예문 따라 하기',5,s.sh||0)}</div>
-  <h3>Claude에게 더 배우기</h3><p class="note">문법 용어 말고 "실제 뜻" 위주로 설명해 달라는 질문이 담긴 채로 Claude가 열려요.</p>
-  <div class="row">${askBtn('learn','Claude에게 설명 듣기')}</div>
-  <h3>내 일상 예문 3개</h3><p class="note">내가 평소에 진짜 할 말로요. 운동을 안 한다면 exercising 말고 studying English처럼.</p>
-  ${[0,1,2].map(i=>`<textarea data-w="${i}" placeholder="예문 ${i+1}">${esc((s.w||[])[i]||'')}</textarea>`).join('')}
-  ${aiBlock('check',d)}
-  <h3>원어민 장면 찾아보기</h3><div class="row">${st.q.map(q=>`<a class="btn" href="${vq(q)}" target="_blank" rel="noopener">"${esc(q)}" ↗</a>`).join('')}</div>
-  </article>`}
- if(t==='B'){const prev=ST[sid(d-1)];const list=ids(d).map(i=>byId[i]);
-  h+=`<div class="steps"><span>① 어제 구조로 섀도잉</span><span>② 숙어 5개 외우기</span><span>③ 아는 건 건너뛰기</span></div>
-  <article class="card"><div class="lab">B일 · 섀도잉<span>Day ${d}</span></div><h2>어제 배운 "${esc(prev.n)}" 원어민처럼 말하기</h2>
-  <p class="note">Vloglish에서 비슷한 문장이 나오는 장면을 찾아 박자와 연음까지 그대로 따라 하세요. 글자를 보지 말고 눈을 감고요.</p>
-  <div class="row">${prev.q.map(q=>`<a class="btn pri" href="${vq(q)}" target="_blank" rel="noopener">"${esc(q)}" 장면 ↗</a>`).join('')}</div>
-  ${(ss(d-1).w||[]).filter(Boolean).length?`<h3>어제 내가 만든 예문</h3>${exList((ss(d-1).w||[]).filter(Boolean).map(w=>[w,'내 예문']))}`:''}
+  ${A?`<h3>Claude에게 더 배우기</h3><p class="note">문법 용어 말고 "실제 뜻" 위주로 설명해 달라는 질문이 담긴 채로 Claude가 열려요.</p><div class="row">${askBtn('learn','Claude에게 설명 듣기')}</div>`:''}
+  ${prevW.length?`<h3>어제 내가 만든 예문</h3>${exList(prevW.map(w=>[w,'어제 내 예문']))}`:''}
+  </article>
+  <article class="card"><div class="lab">02 · ${A?'':'새로운 '}예문 만들기<span>Day ${d} · ${t}</span></div>
+  <p class="note">${A?'내가 평소에 진짜 할 말로요. 운동을 안 한다면 exercising 말고 studying English처럼.':'어제와 다른 상황으로 새 예문을 만들어요. 같은 구조를 다른 내 얘기에 넣어 보는 게 복습이에요.'}</p>
+  ${[0,1,2].map(i=>`<textarea data-w="${i}" placeholder="${A?'':'새 '}예문 ${i+1}">${esc((s.w||[])[i]||'')}</textarea>`).join('')}
+  ${aiBlock('check',d)}</article>
+  <article class="card"><div class="lab">03 · 원어민 음성으로 섀도잉<span>Day ${d} · ${t}</span></div>
+  <p class="note">Vloglish에서 이 구조가 나오는 장면을 찾아 박자와 연음까지 그대로 따라 하세요. 글자를 보지 말고 눈을 감고요. 내 예문과 비슷한 문장을 찾아 검색해도 좋아요.</p>
+  <div class="row">${st.q.map(q=>`<a class="btn pri" href="${vq(q)}" target="_blank" rel="noopener">"${esc(q)}" 장면 ↗</a>`).join('')}</div>
   <div style="margin-top:10px">${counter('sh','장면 따라 하기',5,s.sh||0)}</div></article>
-  <h2 style="margin:22px 0 10px">오늘의 숙어 ${list.length}개</h2>${list.map(x=>idiomCard(x,d)).join('')||'<p class="note">남은 숙어가 없어요. 200개 완주!</p>'}`}
+  <h2 style="margin:22px 0 4px">04 · ${A?'':'새로운 '}숙어 ${list.length}개</h2><p class="note" style="margin:0 0 10px">5~10개가 목표예요. 아는 건 건너뛰고, 여유 있으면 5개 더 받으세요.</p>
+  ${list.map(x=>idiomCard(x,d)).join('')||'<p class="note">남은 숙어가 없어요. 200개 완주!</p>'}
+  <div class="row" style="margin-bottom:18px">${list.length<10&&queue().length?`<button type="button" id="more5">숙어 5개 더 받기</button>`:''}</div>
+  <article class="card"><div class="lab">모르는 단어 메모<span>Day ${d}</span></div><p class="note">섀도잉하다 들린 모르는 단어를 적어 두세요. 한 줄에 하나씩.</p>
+  <textarea data-words placeholder="예: struggle - 애쓰다, 힘들어하다">${esc(s.words||'')}</textarea></article>`}
  if(t==='P'){const pats=P.slice((d-1)*5,d*5);const pw=s.pw||{};const pc=s.pc||{};const list=ids(d).map(i=>byId[i]);
   h+=`<div class="steps"><span>① 장문 패턴 5개 입으로 외우기</span><span>② 빈칸에 내 얘기</span><span>③ 숙어 5개</span><span>④ 섀도잉</span></div>
   <p class="note" style="margin:0 0 12px">이틀이나 사흘에 한 번이면 충분해요. 한 번에 20개 말고 대여섯 개만, 머리 말고 입으로 외워요.</p>
@@ -363,7 +363,7 @@ function renderToday(){
 function header(){const d=sel,t=type(d);
  $('hTrack').textContent=S.track==='b'?'기초 60일 플랜 · A/B 번갈아':'중급 30일 플랜 · 2~3일에 한 번';
  $('hTitle').textContent=(S.track==='i'?'세션 ':'Day ')+d;
- $('hSub').textContent=t==='A'?'A · 문장 구조 — '+ST[sid(d)].n:t==='B'?'B · 섀도잉 + 숙어 5개':'장문 패턴 5개 + 숙어 5개 + 섀도잉';
+ $('hSub').textContent=t==='A'?'A · 학습 — '+ST[sid(d)].n:t==='B'?'B · 복습 — '+ST[sid(d)].n:'장문 패턴 5개 + 숙어 5개 + 섀도잉';
  const done=Array.from({length:N()},(_,i)=>i+1).filter(n=>ss(n).done).length;
  $('sDone').textContent=done;$('sTot').textContent='/'+N();$('pBar').style.width=(done/N()*100)+'%';
  $('sKnown').textContent=D.filter(x=>it(x.id).k||it(x.id).sk).length;
@@ -373,9 +373,9 @@ function renderPlan(){
  $('vPlan').innerHTML=`<h2 style="margin-top:20px">내 플랜</h2>
  <div class="seg"><button type="button" data-track="b" aria-pressed="${S.track==='b'}">기초 60일</button><button type="button" data-track="i" aria-pressed="${S.track==='i'}">중급 30일</button></div>
  <div class="grid">${Array.from({length:N()},(_,i)=>i+1).map(n=>`<button type="button" data-day="${n}" class="${type(n)==='B'?'B ':''}${ss(n).done?'done ':''}${n===sel?'cur':''}"><span>${S.track==='i'?'세션':type(n)}</span><b>${n}</b></button>`).join('')}</div>
- ${S.track==='b'?`<div class="flow"><div><b>A일 (홀수 날) · 문장 구조 하나</b><br>문장 구조 하나를 뜻 위주로 이해하고, 내 일상에서 진짜 쓸 예문을 만들어 Claude로 확인해요. 이미 잘 아는 구조라면 예문만 만들고 넘어가도 돼요.<br><span class="note">10가지 구조를 차례로 돌아요: ${SIDS.map(k=>esc(ST[k].n)).join(' · ')}</span></div>
- <div><b>B일 (짝수 날) · 섀도잉 + 숙어 5개</b><br>전날 배운 구조가 들어간 원어민 장면을 Vloglish에서 찾아 따라 하고, 숙어 5개를 외워요. 이미 아는 숙어는 과감히 건너뛰어요.</div>
- <div><b>속도</b><br>매일 30분이 가장 좋아요. 정말 바쁘면 A → 하루 쉼 → B → 하루 쉼으로 가도 돼요. 날짜가 아니라 완료한 순서대로 다음 Day가 열려요.</div></div>`
+ ${S.track==='b'?`<div class="flow"><div><b>A일 (홀수 날)</b><br>① 문장 구조 1가지 학습 ② 예문 만들기 ③ 원어민 음성으로 섀도잉 ④ 숙어·단어 5~10개. 약 1~2시간.<br><span class="note">10가지 구조를 차례로 돌아요: ${SIDS.map(k=>esc(ST[k].n)).join(' · ')}</span></div>
+ <div><b>B일 (짝수 날)</b><br>① A에서 한 문장 구조 복습 ② 새로운 예문 만들기 ③ 원어민 음성으로 섀도잉 ④ 새로운 숙어·단어 5~10개. 약 1~2시간. 이미 아는 숙어는 과감히 건너뛰어요.</div>
+ <div><b>속도</b><br>매일 하는 게 가장 좋아요. 정말 바쁘면 A → 하루 쉼 → B → 하루 쉼으로 가도 돼요. 날짜가 아니라 완료한 순서대로 다음 Day가 열려요.</div></div>`
  :`<div class="flow"><div><b>대상</b><br>기초 문법은 아는데 말이 단문으로만 나오는 분.</div>
  <div><b>한 세션</b><br>장문 패턴 5개를 통째로, 눈 감고 입으로 외우기 → 빈칸을 내 얘기로 바꿔 말하기 → 모르던 숙어 5개 → 패턴·숙어가 나오는 장면 섀도잉.</div>
  <div><b>속도</b><br>2~3일에 한 번, 30일 동안 15세션. 끝나면 내가 원하는 수준까지 이 루틴을 반복해요.</div></div>`}
@@ -412,6 +412,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id==='bkCopy'){copy($('bk').value);return}
  if(b.id==='bkLoad'){try{const n=JSON.parse($('bk').value);if(!n.sess)throw 0;S={...S,...n};sel=S.sel[S.track]||firstOpen();save();toast('불러왔어요');show('today')}catch(x){toast('백업 글을 확인해 주세요')}return}
  if(b.id==='fin'){const s=ss(sel);s.done=!s.done;save();if(s.done){toast((S.track==='i'?'세션 ':'Day ')+sel+' 완료!');if(sel<N())sel++;save()}renderToday();scrollTo({top:0});return}
+ if(b.id==='more5'){const arr=ss(sel).ids;arr.push(...queue().slice(0,5));save();const y=scrollY;renderToday();scrollTo({top:y});toast('숙어 5개를 더 넣었어요');return}
  if(b.dataset.cnt){const s=ss(sel),k=b.dataset.cnt,max=+b.dataset.max;let v;
   if(k.startsWith('pc')){s.pc=s.pc||{};v=s.pc[k.slice(2)]=((s.pc[k.slice(2)]||0)+1)%(max+1)}else{v=s[k]=((s[k]||0)+1)%(max+1)}
   b.querySelector('em').textContent=v+'/'+max;b.classList.toggle('full',v>=max);save();return}
@@ -426,6 +427,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='lq'){qs=t.value.toLowerCase();const p=t.selectionStart;renderList();const n=$('lq');n.focus();n.setSelectionRange(p,p);return}
  const s=ss(sel);
+ if(t.dataset.words!==undefined){s.words=t.value;save();return}
  if(t.dataset.w!==undefined){s.w=s.w||[];s.w[+t.dataset.w]=t.value;save();return}
  if(t.dataset.pw!==undefined){s.pw=s.pw||{};s.pw[t.dataset.pw]=t.value;save();return}
  if(t.dataset.iw!==undefined){it(t.closest('[data-id]').dataset.id).w=t.value;save();return}
