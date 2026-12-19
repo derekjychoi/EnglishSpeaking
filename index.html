@@ -306,10 +306,21 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);toas
 $('dlgC').onclick=()=>$('dlg').close();
 
 let tts=null,sample=null;
-async function say(text,slow){
- if(tts){try{await tts.speak(text,{language:'en',rate:slow?0.7:1});return}catch(e){if(e&&e.code==='not_granted')tts=null;else if(e&&e.code!=='viewer_stopped')toast('음성 재생에 실패했어요')}}
- try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow?0.7:1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('이 환경에선 소리를 낼 수 없어요')}
-}
+/* 브라우저 음성(아이폰 Safari·홈 화면 앱 포함). iOS는 버튼을 누른 그 순간에 바로 speak를 불러야 소리가 나요. */
+const SY=window.speechSynthesis;let enVoice=null,curU=null;
+function pickVoice(){if(!SY)return;const vs=SY.getVoices().filter(v=>/^en[-_]/i.test(v.lang));if(!vs.length)return;
+ const score=v=>(/en[-_]US/i.test(v.lang)?4:/en[-_]GB/i.test(v.lang)?2:0)+(/premium|enhanced|natural|neural/i.test(v.name)?3:0)+(/samantha|ava|allison|google us/i.test(v.name)?2:0)-(/compact|eloquence|grandma|grandpa|bad news|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|organ|jester|superstar|wobble|albert|fred|junior|ralph|kathy/i.test(v.name)?6:0);
+ enVoice=vs.sort((a,b)=>score(b)-score(a))[0]}
+if(SY){pickVoice();try{SY.addEventListener('voiceschanged',pickVoice)}catch(e){SY.onvoiceschanged=pickVoice}}
+function speakNow(text,slow){if(!SY){toast('이 브라우저는 읽어 주기를 지원하지 않아요');return}
+ const u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(enVoice)u.voice=enVoice;u.rate=slow?0.7:1;u.volume=1;
+ u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('소리를 낼 수 없어요 ('+e.error+'). 무음 모드와 볼륨을 확인해 주세요')};
+ curU=u;
+ if(SY.speaking||SY.pending){SY.cancel();setTimeout(()=>SY.speak(u),80)}else SY.speak(u);
+ if(SY.paused)SY.resume()}
+function say(text,slow){
+ if(tts){tts.speak(text,{language:'en',rate:slow?0.7:1}).catch(e=>{if(e&&e.code==='not_granted'){tts=null;speakNow(text,slow)}else if(e&&e.code!=='viewer_stopped')toast('음성 재생에 실패했어요')});return}
+ speakNow(text,slow)}
 
 const weakOrAll=()=>SIDS;
 
@@ -456,7 +467,7 @@ document.addEventListener('input',e=>{const t=e.target;
 show('today');
 
 /* 새 버전 자동 반영: GitHub Pages에서 열었을 때 version.json을 캐시 없이 확인 */
-const VER='2026.12.19-7';
+const VER='2026.12.19-8';
 async function checkUpdate(){if(!/github\.io$/.test(location.hostname))return;
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
   if(j.v&&j.v!==VER){let k='upd-'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+encodeURIComponent(j.v))}}catch(e){}}
